@@ -1,29 +1,26 @@
-// ToolBox.cpp ¡ª¡ª Windows ÏµÍ³¹¦ÄÜµ÷ÊÔ¹¤¾ßÏä
-// ±àÒë£¨MSVC ¿ª·¢ÕßÃüÁîÌáÊ¾·û£©£º
-//   cl /EHsc /std:c++17 /DUNICODE /D_UNICODE ToolBox.cpp
 #include <windows.h>
 #include <string>
 
-// ¡¾1¡¿Ç¿ÖÆÁ´½ÓÆ÷ÒÔ´°¿ÚÄ£Ê½ÔËĞĞ£¬²¢Ö¸¶¨¿í×Ö·ûÈë¿Úµã£¨³¹µ×È¥³ı¿ØÖÆÌ¨ºÚ¿ò£©
+// ã€1ã€‘å¼ºåˆ¶é“¾æ¥å™¨ä»¥çª—å£æ¨¡å¼è¿è¡Œï¼Œå¹¶æŒ‡å®šå®½å­—ç¬¦å…¥å£ç‚¹ï¼ˆå½»åº•å»é™¤æ§åˆ¶å°é»‘æ¡†ï¼‰
 #pragma comment(linker, "/SUBSYSTEM:WINDOWS /ENTRY:wWinMainCRTStartup")
 
 #pragma comment(lib, "user32.lib")
 #pragma comment(lib, "shell32.lib")
 
-// ¼ÙÉèÄãÔÚ×ÊÔ´ÎÄ¼ş(.rc)ÖĞµ¼ÈëµÄÍ¼±ê ID Îª 101 »ò IDI_ICON1
-// Èç¹ûÄãÔÚ Visual Studio ÖĞ×Ô¶¯Éú³ÉÁË resource.h£¬¿ÉÒÔÉ¾µôÏÂÃæÕâĞĞ£¬¸ÄÎª #include "resource.h"
+// å‡è®¾ä½ åœ¨èµ„æºæ–‡ä»¶(.rc)ä¸­å¯¼å…¥çš„å›¾æ ‡ ID ä¸º 101 æˆ– IDI_ICON1
+// å¦‚æœä½ åœ¨ Visual Studio ä¸­è‡ªåŠ¨ç”Ÿæˆäº† resource.hï¼Œå¯ä»¥åˆ æ‰ä¸‹é¢è¿™è¡Œï¼Œæ”¹ä¸º #include "resource.h"
 #ifndef IDI_ICON1
 #define IDI_ICON1 101
 #endif
 
-// ---------- ¿Ø¼ş ID ----------
+// ---------- æ§ä»¶ ID ----------
 #define ID_BTN_CMD      1001
 #define ID_BTN_REGEDIT  1002
 #define ID_BTN_NOTEPAD  1003
 #define ID_BTN_GPEDIT   1004
 
-// ---------- ²¼¾Ö»ù×¼³ß´ç£¨96 DPI ÏÂµÄÂß¼­ÏñËØ£© ----------
-#define BTN_W   220   // ´¿ÖĞÎÄ°´Å¥¿í¶È
+// ---------- å¸ƒå±€åŸºå‡†å°ºå¯¸ï¼ˆ96 DPI ä¸‹çš„é€»è¾‘åƒç´ ï¼‰ ----------
+#define BTN_W   220   // çº¯ä¸­æ–‡æŒ‰é’®å®½åº¦
 #define BTN_H   44
 #define BTN_GAP 14
 #define MARGIN  24
@@ -32,10 +29,10 @@
 static HFONT g_hFont = nullptr;
 static int   g_dpi = 96;
 
-// °´µ±Ç° DPI Ëõ·Å
+// æŒ‰å½“å‰ DPI ç¼©æ”¾
 static inline int S(int v) { return MulDiv(v, g_dpi, 96); }
 
-// ---------- ´´½¨½çÃæ×ÖÌå ----------
+// ---------- åˆ›å»ºç•Œé¢å­—ä½“ ----------
 static HFONT CreateUiFont()
 {
     NONCLIENTMETRICSW ncm = { sizeof(ncm) };
@@ -43,20 +40,20 @@ static HFONT CreateUiFont()
     {
         LOGFONTW lf = ncm.lfMessageFont;
         if (lf.lfHeight < 0)
-            lf.lfHeight = MulDiv(lf.lfHeight, 11, 10); // ·Å´óÔ¼ 10%£¬ÖĞÎÄ¸üÇåÎú
+            lf.lfHeight = MulDiv(lf.lfHeight, 11, 10); // æ”¾å¤§çº¦ 10%ï¼Œä¸­æ–‡æ›´æ¸…æ™°
         lf.lfWeight = FW_NORMAL;
         return CreateFontIndirectW(&lf);
     }
     return (HFONT)GetStockObject(DEFAULT_GUI_FONT);
 }
 
-// ---------- Æô¶¯Íâ²¿³ÌĞò ----------
-// ³É¹¦·µ»Ø 0£¬Ê§°Ü·µ»Ø Win32 ´íÎóÂë
+// ---------- å¯åŠ¨å¤–éƒ¨ç¨‹åº ----------
+// æˆåŠŸè¿”å› 0ï¼Œå¤±è´¥è¿”å› Win32 é”™è¯¯ç 
 static DWORD LaunchProcess(const wchar_t* file)
 {
     SHELLEXECUTEINFOW sei = {};
     sei.cbSize = sizeof(sei);
-    sei.fMask = SEE_MASK_FLAG_NO_UI;   // ´íÎóÓÉÎÒÃÇ×Ô¼ºµ¯¿ò£¬ÆÁ±ÎÏµÍ³Ä¬ÈÏÌáÊ¾
+    sei.fMask = SEE_MASK_FLAG_NO_UI;   // é”™è¯¯ç”±æˆ‘ä»¬è‡ªå·±å¼¹æ¡†ï¼Œå±è”½ç³»ç»Ÿé»˜è®¤æç¤º
     sei.lpVerb = L"open";
     sei.lpFile = file;
     sei.nShow = SW_SHOWNORMAL;
@@ -66,7 +63,7 @@ static DWORD LaunchProcess(const wchar_t* file)
 
     DWORD err = GetLastError();
 
-    // È¨ÏŞ²»×ãÊ±£¬¸ÄÓÃ¹ÜÀíÔ±È¨ÏŞÖØÊÔ£¨regedit / gpedit Í¨³£ĞèÒª£©
+    // æƒé™ä¸è¶³æ—¶ï¼Œæ”¹ç”¨ç®¡ç†å‘˜æƒé™é‡è¯•ï¼ˆregedit / gpedit é€šå¸¸éœ€è¦ï¼‰
     if (err == ERROR_ACCESS_DENIED || err == ERROR_ELEVATION_REQUIRED)
     {
         sei.lpVerb = L"runas";
@@ -77,55 +74,55 @@ static DWORD LaunchProcess(const wchar_t* file)
     return err;
 }
 
-// ---------- Í³Ò»µÄÆô¶¯ + ´íÎóÌáÊ¾ ----------
+// ---------- ç»Ÿä¸€çš„å¯åŠ¨ + é”™è¯¯æç¤º ----------
 static void DoLaunch(HWND hWnd, const wchar_t* file, const wchar_t* name)
 {
     DWORD err = LaunchProcess(file);
     if (err == 0)
-        return;                         // ³É¹¦
+        return;                         // æˆåŠŸ
 
-    if (err == ERROR_CANCELLED)         // ÓÃ»§ÔÚ UAC µ¯´°µãÁË¡°·ñ¡±
+    if (err == ERROR_CANCELLED)         // ç”¨æˆ·åœ¨ UAC å¼¹çª—ç‚¹äº†â€œå¦â€
     {
-        MessageBoxW(hWnd, L"²Ù×÷ÒÑÈ¡Ïû£¨¸Ã¹¦ÄÜĞèÒª¹ÜÀíÔ±È¨ÏŞ£©¡£",
-            L"ÌáÊ¾", MB_ICONINFORMATION);
+        MessageBoxW(hWnd, L"æ“ä½œå·²å–æ¶ˆï¼ˆè¯¥åŠŸèƒ½éœ€è¦ç®¡ç†å‘˜æƒé™ï¼‰ã€‚",
+            L"æç¤º", MB_ICONINFORMATION);
         return;
     }
 
-    std::wstring msg = L"ÎŞ·¨Æô¶¯£º";
+    std::wstring msg = L"æ— æ³•å¯åŠ¨ï¼š";
     msg += name;
-    msg += L"\n\nÃüÁî£º";
+    msg += L"\n\nå‘½ä»¤ï¼š";
     msg += file;
-    msg += L"\n´íÎóÂë£º";
+    msg += L"\né”™è¯¯ç ï¼š";
     msg += std::to_wstring(err);
-    msg += L"\n\n³£¼ûÔ­Òò£º\n"
-        L"  ¡¤ µ±Ç°ÏµÍ³²»º¬¸Ã×é¼ş£¨ÀıÈç Windows ¼ÒÍ¥°æÃ»ÓĞ gpedit.msc£©\n"
-        L"  ¡¤ È¨ÏŞ²»×ã£¬ÇëÒÔ¹ÜÀíÔ±Éí·İÔËĞĞ±¾¹¤¾ß\n"
-        L"  ¡¤ ±»°²È«Èí¼ş»ò×é²ßÂÔÀ¹½Ø\n"
-        L"  ¡¤ ÏµÍ³ÎÄ¼şÈ±Ê§£¨¿ÉÓÃ sfc /scannow ĞŞ¸´£©";
+    msg += L"\n\nå¸¸è§åŸå› ï¼š\n"
+        L"  Â· å½“å‰ç³»ç»Ÿä¸å«è¯¥ç»„ä»¶ï¼ˆä¾‹å¦‚ Windows å®¶åº­ç‰ˆæ²¡æœ‰ gpedit.mscï¼‰\n"
+        L"  Â· æƒé™ä¸è¶³ï¼Œè¯·ä»¥ç®¡ç†å‘˜èº«ä»½è¿è¡Œæœ¬å·¥å…·\n"
+        L"  Â· è¢«å®‰å…¨è½¯ä»¶æˆ–ç»„ç­–ç•¥æ‹¦æˆª\n"
+        L"  Â· ç³»ç»Ÿæ–‡ä»¶ç¼ºå¤±ï¼ˆå¯ç”¨ sfc /scannow ä¿®å¤ï¼‰";
 
-    MessageBoxW(hWnd, msg.c_str(), L"Æô¶¯Ê§°Ü", MB_ICONERROR | MB_OK);
+    MessageBoxW(hWnd, msg.c_str(), L"å¯åŠ¨å¤±è´¥", MB_ICONERROR | MB_OK);
 }
 
-// ---------- ±éÀú×Ó¿Ø¼şÉèÖÃ×ÖÌå ----------
+// ---------- éå†å­æ§ä»¶è®¾ç½®å­—ä½“ ----------
 static BOOL CALLBACK SetFontProc(HWND hChild, LPARAM lParam)
 {
     SendMessageW(hChild, WM_SETFONT, (WPARAM)lParam, TRUE);
     return TRUE;
 }
 
-// ---------- ´°¿Ú¹ı³Ì ----------
+// ---------- çª—å£è¿‡ç¨‹ ----------
 static LRESULT CALLBACK WndProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lParam)
 {
     switch (msg)
     {
     case WM_CREATE:
     {
-        // °´Å¥ÎÄ×Ö£¨ÒÑÈ¥µôÄ©Î²ºó×º£©
+        // æŒ‰é’®æ–‡å­—ï¼ˆå·²å»æ‰æœ«å°¾åç¼€ï¼‰
         struct { int id; const wchar_t* text; } btns[BTN_CNT] = {
-            { ID_BTN_CMD,     L"´ò¿ªÃüÁîÌáÊ¾·û"   },
-            { ID_BTN_REGEDIT, L"´ò¿ª×¢²á±í±à¼­Æ÷" },
-            { ID_BTN_NOTEPAD, L"´ò¿ª¼ÇÊÂ±¾"       },
-            { ID_BTN_GPEDIT,  L"´ò¿ª×é²ßÂÔ±à¼­Æ÷" },
+            { ID_BTN_CMD,     L"æ‰“å¼€å‘½ä»¤æç¤ºç¬¦"   },
+            { ID_BTN_REGEDIT, L"æ‰“å¼€æ³¨å†Œè¡¨ç¼–è¾‘å™¨" },
+            { ID_BTN_NOTEPAD, L"æ‰“å¼€è®°äº‹æœ¬"       },
+            { ID_BTN_GPEDIT,  L"æ‰“å¼€ç»„ç­–ç•¥ç¼–è¾‘å™¨" },
         };
 
         for (int i = 0; i < BTN_CNT; ++i)
@@ -147,10 +144,10 @@ static LRESULT CALLBACK WndProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lPara
     case WM_COMMAND:
         switch (LOWORD(wParam))
         {
-        case ID_BTN_CMD:     DoLaunch(hWnd, L"cmd.exe", L"ÃüÁîÌáÊ¾·û");   break;
-        case ID_BTN_REGEDIT: DoLaunch(hWnd, L"regedit.exe", L"×¢²á±í±à¼­Æ÷"); break;
-        case ID_BTN_NOTEPAD: DoLaunch(hWnd, L"notepad.exe", L"¼ÇÊÂ±¾");       break;
-        case ID_BTN_GPEDIT:  DoLaunch(hWnd, L"gpedit.msc", L"×é²ßÂÔ±à¼­Æ÷"); break;
+        case ID_BTN_CMD:     DoLaunch(hWnd, L"cmd.exe", L"å‘½ä»¤æç¤ºç¬¦");   break;
+        case ID_BTN_REGEDIT: DoLaunch(hWnd, L"regedit.exe", L"æ³¨å†Œè¡¨ç¼–è¾‘å™¨"); break;
+        case ID_BTN_NOTEPAD: DoLaunch(hWnd, L"notepad.exe", L"è®°äº‹æœ¬");       break;
+        case ID_BTN_GPEDIT:  DoLaunch(hWnd, L"gpedit.msc", L"ç»„ç­–ç•¥ç¼–è¾‘å™¨"); break;
         }
         return 0;
 
@@ -162,10 +159,10 @@ static LRESULT CALLBACK WndProc(HWND hWnd, UINT msg, WPARAM wParam, LPARAM lPara
     return DefWindowProcW(hWnd, msg, wParam, lParam);
 }
 
-// ---------- Èë¿Ú ----------
+// ---------- å…¥å£ ----------
 int WINAPI wWinMain(HINSTANCE hInst, HINSTANCE, PWSTR, int nCmdShow)
 {
-    // ¸ß DPI ÊÊÅä
+    // é«˜ DPI é€‚é…
     SetProcessDPIAware();
     {
         HDC hdc = GetDC(nullptr);
@@ -181,20 +178,20 @@ int WINAPI wWinMain(HINSTANCE hInst, HINSTANCE, PWSTR, int nCmdShow)
     wc.hbrBackground = (HBRUSH)(COLOR_BTNFACE + 1);
     wc.lpszClassName = L"DebugToolsWndClass";
 
-    // ¡¾2¡¿¼ÓÔØ×Ô¶¨ÒåÍ¼±ê£¨´øºó±¸»úÖÆ£¬Èç¹ûÃ»ÓĞµ¼ÈëÍ¼±ê£¬ÔòÊ¹ÓÃÏµÍ³Ä¬ÈÏÍ¼±ê£©
+    // ã€2ã€‘åŠ è½½è‡ªå®šä¹‰å›¾æ ‡ï¼ˆå¸¦åå¤‡æœºåˆ¶ï¼Œå¦‚æœæ²¡æœ‰å¯¼å…¥å›¾æ ‡ï¼Œåˆ™ä½¿ç”¨ç³»ç»Ÿé»˜è®¤å›¾æ ‡ï¼‰
     wc.hIcon = (HICON)LoadImageW(hInst, MAKEINTRESOURCEW(IDI_ICON1),
         IMAGE_ICON, 0, 0, LR_DEFAULTSIZE | LR_SHARED);
-    if (!wc.hIcon) wc.hIcon = LoadIconW(nullptr, IDI_APPLICATION); // ºó±¸
+    if (!wc.hIcon) wc.hIcon = LoadIconW(nullptr, IDI_APPLICATION); // åå¤‡
 
     wc.hIconSm = (HICON)LoadImageW(hInst, MAKEINTRESOURCEW(IDI_ICON1),
         IMAGE_ICON, GetSystemMetrics(SM_CXSMICON),
         GetSystemMetrics(SM_CYSMICON), LR_SHARED);
-    if (!wc.hIconSm) wc.hIconSm = (HICON)LoadIconW(nullptr, IDI_APPLICATION); // ºó±¸
+    if (!wc.hIconSm) wc.hIconSm = (HICON)LoadIconW(nullptr, IDI_APPLICATION); // åå¤‡
 
     if (!RegisterClassExW(&wc))
         return 1;
 
-    // ¹Ì¶¨´óĞ¡´°¿Ú£¨¿Í»§Çø³ß´ç = ±ß¾à + °´Å¥Çø£©
+    // å›ºå®šå¤§å°çª—å£ï¼ˆå®¢æˆ·åŒºå°ºå¯¸ = è¾¹è· + æŒ‰é’®åŒºï¼‰
     DWORD style = WS_OVERLAPPED | WS_CAPTION | WS_SYSMENU | WS_MINIMIZEBOX;
     RECT rc = { 0, 0,
                 S(MARGIN) * 2 + S(BTN_W),
@@ -202,7 +199,7 @@ int WINAPI wWinMain(HINSTANCE hInst, HINSTANCE, PWSTR, int nCmdShow)
     AdjustWindowRectEx(&rc, style, FALSE, 0);
 
     HWND hWnd = CreateWindowExW(0, wc.lpszClassName,
-        L"DebugTools - ÏµÍ³µ÷ÊÔ¹¤¾ßÏä",
+        L"DebugTools - ç³»ç»Ÿè°ƒè¯•å·¥å…·ç®±",
         style,
         CW_USEDEFAULT, CW_USEDEFAULT,
         rc.right - rc.left, rc.bottom - rc.top,
@@ -217,7 +214,7 @@ int WINAPI wWinMain(HINSTANCE hInst, HINSTANCE, PWSTR, int nCmdShow)
     MSG msg;
     while (GetMessageW(&msg, nullptr, 0, 0) > 0)
     {
-        // ÈÃ Tab ¼ü¿ÉÒÔÇĞ»»°´Å¥½¹µã
+        // è®© Tab é”®å¯ä»¥åˆ‡æ¢æŒ‰é’®ç„¦ç‚¹
         if (!IsDialogMessageW(hWnd, &msg))
         {
             TranslateMessage(&msg);
